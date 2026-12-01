@@ -1,6 +1,10 @@
 import React, { useEffect, useState, type FormEvent } from "react";
 import { shuffleArray } from "./lib/shuffleArray";
 import { easyEmojiData, hardEmojiData, mediumEmojiData } from "./data";
+import StartScreen from "./Components/StartScreen";
+import GameOver from "./Components/GameOver";
+import DisplayCards from "./Components/DisplayCards";
+
 interface SelectCardType {
   id: number;
   value: string | undefined;
@@ -12,8 +16,10 @@ const initCardState: SelectCardType = {
   element: null,
 };
 let emojis: string[];
+let counter: number = 0;
 const App = () => {
   const [startScreen, setStartScreen] = useState(true);
+  const [isGameOver, setIsGameOver] = useState(false);
   const [firstCard, setFirstCard] = useState<SelectCardType>(initCardState);
   const [secondCard, setSecondCard] = useState<SelectCardType>(initCardState);
   function handleForm(e: FormEvent) {
@@ -37,6 +43,7 @@ const App = () => {
         return;
     }
     shuffleArray(emojis);
+    setIsGameOver(false);
     setStartScreen(false);
   }
   useEffect(() => {
@@ -49,12 +56,16 @@ const App = () => {
         setSecondCard(() => initCardState);
       }, 1000);
     } else {
+      counter++;
       firstCard.element?.classList.add("matched-card");
       secondCard.element?.classList.add("matched-card");
       firstCard.element?.classList.remove("selected-card");
       secondCard.element?.classList.remove("selected-card");
       setFirstCard(() => initCardState);
       setSecondCard(() => initCardState);
+      setTimeout(() => {
+        if (counter * 2 == emojis.length) setIsGameOver(true);
+      }, 1000);
     }
   }, [secondCard]);
   function handleCardClick(event: React.MouseEvent<HTMLDivElement>) {
@@ -85,40 +96,12 @@ const App = () => {
     }
   }
   if (startScreen) {
-    return (
-      <div>
-        <form onSubmit={handleForm}>
-          <select name="difficulty" id="">
-            <option value="easy">easy</option>
-            <option value="medium">medium</option>
-            <option value="hard">hard</option>
-          </select>
-          <button type="submit">start</button>
-        </form>
-      </div>
-    );
+    return <StartScreen handleForm={handleForm} />;
   }
-  return (
-    <div className="card-container" onClick={handleCardClick}>
-      {emojis.map((el, idx) => {
-        return (
-          <div
-            key={idx}
-            className="card"
-            data-card-id={idx}
-            data-emoji-value={el}
-          >
-            <div className="card-back">
-              <span className="emoji">{el}</span>
-            </div>
-            <div className="card-front">
-              <span className="emoji question-mark">❔</span>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
+  if (isGameOver) {
+    return <GameOver setStartScreen={setStartScreen} />;
+  }
+  return <DisplayCards handleCardClick={handleCardClick} emojis={emojis} />;
 };
 
 export default App;

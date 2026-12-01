@@ -1,6 +1,11 @@
+@import "tailwindcss";
+html {
+  padding: 10px;
+}
 .card-container {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 5px;
   .card {
     border: 5px solid black;
