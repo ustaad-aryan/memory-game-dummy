@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
-let emojis = ["🥳", "🥳", "💐", "💐", "😍", "😍"];
+import React, { useEffect, useState, type FormEvent } from "react";
+import { shuffleArray } from "./lib/shuffleArray";
+import { easyEmojiData, hardEmojiData, mediumEmojiData } from "./data";
 interface SelectCardType {
   id: number;
   value: string | undefined;
@@ -10,10 +11,34 @@ const initCardState: SelectCardType = {
   value: "",
   element: null,
 };
+let emojis: string[];
 const App = () => {
+  const [startScreen, setStartScreen] = useState(true);
   const [firstCard, setFirstCard] = useState<SelectCardType>(initCardState);
   const [secondCard, setSecondCard] = useState<SelectCardType>(initCardState);
-  
+  function handleForm(e: FormEvent) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget as HTMLFormElement);
+    const difficulty = formData.get("difficulty");
+    console.log({ difficulty });
+
+    switch (difficulty) {
+      case "easy":
+        emojis = easyEmojiData;
+        break;
+      case "medium":
+        emojis = mediumEmojiData;
+        break;
+      case "hard":
+        emojis = hardEmojiData;
+        break;
+      default:
+        console.log("default");
+        return;
+    }
+    shuffleArray(emojis);
+    setStartScreen(false);
+  }
   useEffect(() => {
     if (secondCard.value == "") return;
     if (firstCard.value != secondCard.value) {
@@ -58,6 +83,20 @@ const App = () => {
         element: cardElement,
       }));
     }
+  }
+  if (startScreen) {
+    return (
+      <div>
+        <form onSubmit={handleForm}>
+          <select name="difficulty" id="">
+            <option value="easy">easy</option>
+            <option value="medium">medium</option>
+            <option value="hard">hard</option>
+          </select>
+          <button type="submit">start</button>
+        </form>
+      </div>
+    );
   }
   return (
     <div className="card-container" onClick={handleCardClick}>

@@ -1,5 +1,6 @@
 .card-container {
   display: flex;
+  flex-wrap: wrap;
   gap: 5px;
   .card {
     border: 5px solid black;
